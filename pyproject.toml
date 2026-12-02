@@ -11,6 +11,7 @@ dependencies = [
     "langchain-community>=0.4.2",
     "langchain-ollama>=1.2.0",
     "langchain-openai>=1.8.5",
+    "langgraph>=1.2.24",
     "ollama>=0.6.3",
     "openai>=3.60.0",
     "uvicorn>=0.55.0",

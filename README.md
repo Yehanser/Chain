@@ -48,5 +48,7 @@ uv pip install ollama
 uv pip install langchain-ollama
 uv pip install langchain-openai
 
-uv add langchain openai ollama langchain-ollama langchain-openai fastapi uvicorn httpx langchain_community
+uv add langchain openai ollama langchain-ollama langchain-openai fastapi uvicorn httpx langchain_community langgraph
+
+
 
