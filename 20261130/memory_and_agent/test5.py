@@ -12,7 +12,7 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 from langchain_ollama import ChatOllama
 
-model = ChatOllama(model="qwen3.5:9b",base_url="http://192.168.1.105:11434")
+model = ChatOllama(model="qwen3.5:9b",base_url=" ")
 
 
 #1. 构建一个字典

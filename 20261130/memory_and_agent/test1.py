@@ -4,7 +4,7 @@ from langchain_ollama import ChatOllama
 from langchain_core.prompts import PromptTemplate
 
 
-model = ChatOllama(model="qwen3.5:9b",base_url="http://192.168.1.105:11434")
+model = ChatOllama(model="qwen3.5:9b",base_url=" ")
 
 
 prompt = PromptTemplate(

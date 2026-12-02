@@ -10,7 +10,7 @@ from langchain_core.prompts import ChatPromptTemplate,MessagesPlaceholder
 from pydantic import BaseModel, Field
 
 from langchain.messages import ToolMessage
-model = ChatOllama(model="qwen3.5:9b",base_url="http://192.168.1.105:11434")
+model = ChatOllama(model="qwen3.5:9b",base_url=" ")
 
 
 class GetWeatherInput(BaseModel):

@@ -4,7 +4,7 @@ from  langchain_core.prompts import ChatPromptTemplate,MessagesPlaceholder
 from langchain_core.output_parsers import JsonOutputParser
 
 from langchain_core.messages import AIMessage,HumanMessage,ToolMessage,SystemMessage
-model = ChatOllama(model="qwen3.5:9b",base_url="http://192.168.1.105:11434")
+model = ChatOllama(model="qwen3.5:9b",base_url=" ")
 
 
 def get_weather(city: str) -> str: # 工具函数 返回天气信息

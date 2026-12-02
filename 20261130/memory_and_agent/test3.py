@@ -8,7 +8,7 @@ from langchain_core.prompts import PromptTemplate
 from langchain_ollama import ChatOllama
 
 
-model = ChatOllama(model="qwen3.5:9b",base_url="http://192.168.1.105:11434")
+model = ChatOllama(model="qwen3.5:9b",base_url=" ")
 
 
 class BookInfo(BaseModel):

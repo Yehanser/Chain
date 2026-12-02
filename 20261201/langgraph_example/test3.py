@@ -10,7 +10,7 @@ import os
 
 from bash_tool import evaluate_from_args, execute_from_args, run_bash_command, set_allowed_root
 
-model = ChatOllama(model="qwen3.5:9b", base_url="http://192.168.1.105:11434")
+model = ChatOllama(model="qwen3.5:9b", base_url=" ")
 
 set_allowed_root(os.getcwd())
 
