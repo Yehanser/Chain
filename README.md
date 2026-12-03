@@ -48,7 +48,7 @@ uv pip install ollama
 uv pip install langchain-ollama
 uv pip install langchain-openai
 
-uv add langchain openai ollama langchain-ollama langchain-openai fastapi uvicorn httpx langchain_community langgraph langgraph-checkpoint-redis langgraph-checkpoint-mysql
+uv add langchain openai ollama langchain-ollama langchain-openai fastapi uvicorn httpx langchain_community langgraph pymysql langgraph-checkpoint-redis langgraph-checkpoint-mysql
 
 
 
