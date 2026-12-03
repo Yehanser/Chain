@@ -5,11 +5,9 @@ from langchain_core.messages import HumanMessage, ToolMessage, SystemMessage
 from langchain_core.tools import tool
 
 
-from typing import TypedDict, Annotated
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import StateGraph, MessagesState, START, END
 from langgraph.checkpoint.memory import MemorySaver
 
-from langgraph.graph.message import add_messages
 
 
 # 工具定义
@@ -25,7 +23,7 @@ class AddInput(BaseModel):
 @tool(args_schema=GetWeatherInput)
 def get_weather(city) -> str:
     """获取城市天气"""
-    return f"{city}天气晴朗"  # 疑问
+    return f"{city}天气晴朗"
 
 @tool(args_schema=AddInput)
 def add(a, b) -> int:
@@ -35,35 +33,49 @@ def add(a, b) -> int:
 
 # 模型与工具调用
 model = ChatOllama(model="qwen3.5:4b", base_url="127.0.0.1:11434")
-model_with_tools = model.bind_tools([get_weather, add])
+tools = [get_weather, add]
+model_with_tools = model.bind_tools(tools)
 
 
 # 工具分发
 def run_tool(tool_name: str, parameters: dict) -> str:
     if tool_name == "get_weather":
         result = get_weather.invoke(parameters)
-        return f"{parameters["city"]}天气{result}"
+        return f"{result}"
     if tool_name == "add":
         result = add.invoke(parameters)
-        return f"{parameters["a"]}和{parameters["b"]}相加等于{result}"
+        return f"{parameters['a']}和{parameters['b']}相加等于{result}"
+
 
 
 # state契约
 # 节点数据类型契约，只要字典，并且字典要遵循这些规则：
 # key 是字段名字符串 "messages"，value 是消息列表，Annotated 负责规定这个列表怎么被合并
-class AgentState(TypedDict):
+from langgraph.graph import add_messages
+from typing import TypedDict, Annotated
+class MessagesState(TypedDict):
     messages: Annotated[list, add_messages]
+"""
+也就是官方的MessagesState包
+"""
 
 
 # agent节点
-SYSTEN_PROMPT = "你是一个AI助理，帮助用户解决问题。需要时可以调用工具"
+chat_prompt = ChatPromptTemplate.from_messages([
+    ("system", "你是一个AI助理，帮助用户解决问题。需要时可以调用工具。"),
+    MessagesPlaceholder(variable_name="messages"),
+])
+chain = chat_prompt | model_with_tools
+def agent_node(state: MessagesState):
 
-def agent_node(state: AgentState):
-    msgs = [SystemMessage(content=SYSTEN_PROMPT)] + state["messages"]
-    return {"messages": [model_with_tools.invoke(msgs)]}
+    response = chain.invoke({
+        "messages": state["messages"],
+    })
+    return {"messages": [response]}
 
 
-def tools_node(state: AgentState):
+def tools_node(state: MessagesState):
+    """工具节点，也可以直接调用langgraph.prebuilt的ToolNode"""
     last = state["messages"][-1]
     outputs = []
     for tc in last.tool_calls:
@@ -75,16 +87,19 @@ def tools_node(state: AgentState):
     return {"messages": outputs}
 
 
-def should_continue(state: AgentState):
+def continue_use_tool(state: MessagesState):
+    """是否继续使用工具，也可以直接调用langgraph.prebuilt的tools_condition"""
     return "tools" if getattr(state["messages"][-1], "tool_calls", None) else END
 
 
 # 组装图
-builder = StateGraph(AgentState)
+builder = StateGraph(MessagesState)
 builder.add_node("agent", agent_node)
 builder.add_node("tools", tools_node)
 builder.add_edge(START, "agent")
-builder.add_conditional_edges("agent", should_continue, {"tools": "tools", END: END})
+builder.add_conditional_edges("agent", 
+                              continue_use_tool, 
+                              {"tools": "tools", END: END})
 builder.add_edge("tools", "agent")
 
 graph = builder.compile(checkpointer=MemorySaver())
@@ -95,111 +110,37 @@ config = {"configurable": {"thread_id": "user-001"}}
 
 while True:
     user_input = input("你: ").strip()
-    if user_input.lower() in {"exit", "quit"}:
+    if user_input.lower() in {"exit", "quit", "退出"}:
         break
 
     try:
+        # 对话
         result = graph.invoke(
             {"messages": [HumanMessage(content=user_input)]},
             config={**config, "recursion_limit": 20},
         )
         print(f"AI: {result['messages'][-1].content}")
+
+        # # 内部过程
+        # for event in graph.stream(
+        #     {"messages": [HumanMessage(content=user_input)]},
+        #     config={**config, "recursion_limit": 20},
+        #     stream_mode="updates", 
+        # ):
+        #     for node_name, output in event.items():
+        #         print(f"👉 经过节点: {node_name}")
+        #         if "messages" in output:
+        #             # 遍历消息，只提取content出来，看起来直观
+        #             # 也可以直接输出output，但是id,content都出来了
+        #             for msg in output["messages"]:
+        #                 print(f"   消息类型: {type(msg).__name__}")
+        #                 if hasattr(msg, "tool_calls") and msg.tool_calls:
+        #                     print(f"   🔥 发现工具请求: {msg.tool_calls}")
+        #                 else:
+        #                     print(f"   内容: {msg.content}")
+                            
     except Exception as e:
         print(f"[错误] {e}")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
