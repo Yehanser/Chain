@@ -9,12 +9,12 @@ from typing import TypedDict, Annotated
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
 
-from langgraph.graph.message import add_messages  # 没讲，作用是自动追加+去重
+from langgraph.graph.message import add_messages
 
 
 # 工具定义
 class GetWeatherInput(BaseModel):
-    city: str = Field(description="城市名称")  # 疑问
+    city: str = Field(description="城市名称")  
 
 
 class AddInput(BaseModel):
